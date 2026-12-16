@@ -114,20 +114,23 @@ def list_bookings(con, slot_id):
 
 
 def book(con, slot_id, name, contact):
-    """ПЕРВАЯ ВЕРСИЯ: проверка мест и вставка не атомарны (возможна гонка)."""
+    """Атомарно бронирует место. При переполнении — SlotFull."""
     name = normalize_name(name)
     contact = normalize_contact(contact)
-    slot = con.execute("SELECT capacity FROM slots WHERE id=?", (slot_id,)).fetchone()
-    if not slot:
-        raise ValidationError("Такого занятия нет. Обновите страницу.", "slot_id")
-    taken = con.execute("SELECT COUNT(*) FROM bookings WHERE slot_id=?", (slot_id,)).fetchone()[0]
-    if taken >= slot["capacity"]:
-        raise SlotFull("На это занятие места закончились.")
-    # Небольшая пауза, имитирующая обработку между проверкой и записью.
-    import time as _t
-    _t.sleep(0.05)
-    cur = con.execute(
-        "INSERT INTO bookings(slot_id, name, contact, created_at) VALUES(?,?,?,?)",
-        (slot_id, name, contact, now_iso()),
-    )
-    return cur.lastrowid
+    con.execute("BEGIN IMMEDIATE")
+    try:
+        slot = con.execute("SELECT capacity FROM slots WHERE id=?", (slot_id,)).fetchone()
+        if not slot:
+            raise ValidationError("Такого занятия нет. Обновите страницу.", "slot_id")
+        taken = con.execute("SELECT COUNT(*) FROM bookings WHERE slot_id=?", (slot_id,)).fetchone()[0]
+        if taken >= slot["capacity"]:
+            raise SlotFull("На это занятие места закончились.")
+        cur = con.execute(
+            "INSERT INTO bookings(slot_id, name, contact, created_at) VALUES(?,?,?,?)",
+            (slot_id, name, contact, now_iso()),
+        )
+        con.execute("COMMIT")
+        return cur.lastrowid
+    except Exception:
+        con.execute("ROLLBACK")
+        raise
