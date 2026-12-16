@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Запись на пробное занятие · Мастерская «Паяльник»</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <span class="brand">ПАЯЛЬНИК</span>
+    <span class="tagline">Пробные занятия · учебный пример</span>
+  </header>
+
+  <main class="card">
+    <h1>Запись на пробное занятие</h1>
+    <p class="intro">Выберите занятие, оставьте имя и контакт. Количество мест ограничено. Все данные вымышленные.</p>
+
+    <form id="book-form" novalidate>
+      <fieldset class="slots">
+        <legend>Занятие</legend>
+        <div id="slot-list" class="slot-list"></div>
+        <p id="slot-error" class="error" role="alert"></p>
+      </fieldset>
+
+      <div class="field">
+        <label for="name">Имя</label>
+        <input id="name" name="name" type="text" autocomplete="off" placeholder="Например, Алексей"
+               aria-describedby="name-hint name-error">
+        <p id="name-hint" class="hint">От 2 до 60 символов, вымышленное имя.</p>
+        <p id="name-error" class="error" role="alert"></p>
+      </div>
+
+      <div class="field">
+        <label for="contact">Контакт</label>
+        <input id="contact" name="contact" type="text" autocomplete="email"
+               placeholder="client@example.com или телефон"
+               aria-describedby="contact-hint contact-error">
+        <p id="contact-hint" class="hint">E-mail или телефон. Только вымышленные данные.</p>
+        <p id="contact-error" class="error" role="alert"></p>
+      </div>
+
+      <button type="submit" id="submit" class="primary">Записаться</button>
+    </form>
+
+    <section id="result" class="result" aria-live="polite" hidden></section>
+  </main>
+
+  <footer class="site-footer">
+    Учебный сервис · только вымышленные данные · <a href="/admin">Список записей (админ)</a>
+  </footer>
+</body>
+</html>

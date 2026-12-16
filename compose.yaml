@@ -1,0 +1,13 @@
+services:
+  booking:
+    build: .
+    image: booking-service:latest
+    container_name: booking-service
+    ports:
+      - "8780:8780"
+    volumes:
+      - booking_runtime:/app/runtime
+    restart: unless-stopped
+
+volumes:
+  booking_runtime:

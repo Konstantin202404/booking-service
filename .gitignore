@@ -1,0 +1,8 @@
+runtime/
+__pycache__/
+*.pyc
+.env
+.env.*
+*.log
+booking_runtime/
+node_modules/
